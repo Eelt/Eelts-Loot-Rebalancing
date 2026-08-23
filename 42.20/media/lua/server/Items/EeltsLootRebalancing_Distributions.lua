@@ -1,30 +1,24 @@
--- -- This file is to act as the Distributions file, a file in which we actually insert the lists that we have created to
--- -- actually spawn into rooms in the game
+-- Adds Eelt_PoliceStorageArmour to every policelocker/locker container, game-wide,
+-- alongside the vanilla PoliceLockers entry. Does not modify vanilla Distributions.lua.
+--
+-- Distributions is an array of table fragments that the engine deep-merges into the
+-- final room -> container -> procList map at startup, so pushing a fragment here adds
+-- to the existing procList instead of replacing it. This is the same pattern vanilla's
+-- own Distributions.lua / SuburbsDistributions.lua use internally.
+--
+-- Weight is set very high relative to vanilla's PoliceLockers (max=99) so it dominates
+-- rolls for easy debugging; PoliceLockers stays reachable, just very unlikely. Tune down
+-- once confirmed working in-game.
 
--- local function addEeltLootRoomDistributions()
---     local list = Distributions.list
---     if not list then
---         print("Eelt's Loot Rebalancing: Distributions.list still not ready! Event timing is wrong!")
---         return
---     end
---     print("Continuing inside distributions.lua")
+Distributions = Distributions or {}
 
---     local function extendLockerProcList(roomName)
---         local room = list[roomName]
---         if not room or not room.locker then
---             print("Eelt's Loot Rebalancing: no locker found for room " .. tostring(roomName))
---             return
---         end
-
---         if room.locker.procedural and room.locker.procList then
---             table.insert(room.locker.procList, {name = "Eelt_PoliceStorageArmour", min = 0, max = 2})
---             print("Eelt's Loot Rebalancing: added Eelt_PoliceStorageArmour to " .. roomName .. ".locker")
---         end
---     end
-
---     extendLockerProcList("policelocker")
--- end
-
--- -- Events.OnPreDistributionMerge.Add(addEeltLootRoomDistributions)
-
--- Events.OnPostDistributionMerge.Add(addEeltLootRoomDistributions)
+table.insert(Distributions, {
+    policelocker = {
+        locker = {
+            procedural = true,
+            procList = {
+                {name="Eelt_PoliceStorageArmour", min=0, max=999999999},
+            },
+        },
+    },
+})
