@@ -14,23 +14,22 @@
 -- EeltsLootRebalancing_ProceduralDistributions.lua assign into ProceduralDistributions.list
 -- directly with no event wrapper.
 --
--- Weight is proportional to max/weightChance depending on which other entries are already
--- in a given procList (see each call below for how it was picked).
-
+-- Creates roomName/containerName in SuburbsDistributions if they don't already exist
+-- (needed both for container keys vanilla never wired up, e.g. cardboardbox below, and
+-- for whole rooms vanilla's Distributions.lua never defines, e.g. tailorstorage below).
 local function addProcEntry(roomName, containerName, entry)
-    local room = SuburbsDistributions and SuburbsDistributions[roomName]
-    local container = room and room[containerName]
-    if not container or not container.procList then
-        print("Eelt's Loot Rebalancing: SuburbsDistributions." .. roomName .. "." .. containerName .. ".procList not found - check load order")
+    if not SuburbsDistributions then
+        print("Eelt's Loot Rebalancing: SuburbsDistributions not found - check load order")
         return
     end
-    table.insert(container.procList, entry)
+    SuburbsDistributions[roomName] = SuburbsDistributions[roomName] or {}
+    local room = SuburbsDistributions[roomName]
+    room[containerName] = room[containerName] or {procedural = true, procList = {}}
+    table.insert(room[containerName].procList, entry)
     print("Eelt's Loot Rebalancing: added " .. entry.name .. " to " .. roomName .. "." .. containerName)
 end
 
--- Vanilla PoliceLockers is max=99, so max=49 gives Eelt_PoliceStorageArmour roughly a
--- 1-in-3 chance per roll (49 / (49 + 99) =~ 33%), leaving PoliceLockers picked ~2-in-3.
-addProcEntry("policelocker", "locker", {name="Eelt_PoliceStorageArmour", min=0, max=49})
+addProcEntry("policelocker", "locker", {name="Eelt_PoliceStorageArmour", min=0, max=2})
 
 -- Restores B42.19.1's CrateChestFreezer/CrateMannequins spawns, which B42.20 kept the
 -- item definitions for but stopped referencing from any room (see
@@ -66,3 +65,24 @@ addProcEntry("garagestorage", "other", {name="Eelt_Mannequin", min=0, max=1, wei
 -- weightChance=20 for Eelt_Mannequin matches GigamartLightbulb's rarity directly.
 addProcEntry("generalstorestorage", "other", {name="Eelt_Freezers", min=0, max=1, weightChance=40})
 addProcEntry("generalstorestorage", "other", {name="Eelt_Mannequin", min=0, max=1, weightChance=20})
+
+-- tailorstorage is a room type that exists in-map but has no entry in vanilla
+-- Distributions.lua at all, so it gets junk loot today - addProcEntry builds the whole
+-- room fresh here.
+--
+-- All entries below point at our own Eelt_* procedural lists (see
+-- EeltsLootRebalancing_ProceduralDistributions.lua) - Eelt_TailoringTools is an in-house
+-- clone of vanilla's TailoringTools, kept separate so nothing here reaches into the
+-- shared vanilla list.
+--
+-- Real cardboard box objects don't report their container type as the literal string
+-- "cardboardbox" (same finding as storageunit/garagestorage above) - they route through
+-- the room's "other" key. tailorstorage cardboard boxes were always empty because we'd
+-- only ever defined a "cardboardbox" key (never matched) with no "other" fallback to
+-- catch them.
+addProcEntry("tailorstorage", "metal_shelves", {name="Eelt_TailoringTools", min=0, max=99})
+addProcEntry("tailorstorage", "shelves", {name="Eelt_TailoringFabricRolls", min=0, max=99, weightChance=50})
+addProcEntry("tailorstorage", "shelves", {name="Eelt_Threads", min=0, max=15, weightChance=25})
+addProcEntry("tailorstorage", "shelves", {name="Eelt_TailoringTools", min=0, max=1, weightChance=25})
+addProcEntry("tailorstorage", "other", {name="Eelt_TailoringFabricRolls", min=0, max=99, weightChance=50})
+addProcEntry("tailorstorage", "other", {name="Eelt_Threads", min=0, max=15, weightChance=50})
