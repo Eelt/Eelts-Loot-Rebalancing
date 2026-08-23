@@ -38,20 +38,23 @@ addProcEntry("policelocker", "locker", {name="Eelt_PoliceStorageArmour", min=0, 
 --
 -- B42.20 no longer has a "cardboardbox" container key in either room (both were
 -- restructured): storageunit's cardboardbox+crate were merged into "other", and
--- garagestorage's cardboardbox was dropped, leaving "crate" as the closest match. The
--- engine falls back to a room's "other" container for any container type without its own
--- explicit key (see client/ISUI/AdminPanel/LootZed/SpawnRateChecker.lua
--- fillContainerType_CalcChances), so storageunit.other is what actually governs real
--- cardboard boxes there today.
+-- garagestorage's cardboardbox was dropped too - "crate" there is a separate, distinct
+-- container type for actual crate objects, not cardboard boxes. The engine falls back to
+-- a room's "other" container for any container type without its own explicit key (see
+-- client/ISUI/AdminPanel/LootZed/SpawnRateChecker.lua fillContainerType_CalcChances), so
+-- "other" is what actually governs real cardboard boxes in both rooms today (confirmed
+-- in-game for garagestorage - manually checked cardboard boxes there route to "other",
+-- not "crate").
 --
 -- weightChance=1 for storageunit matches CrateMannequins/CrateChestFreezer's original
 -- B42.19.1 weight there (same tier as other rare finds like Antiques, Hunter, Trapper).
--- weightChance=10 for garagestorage.crate matches CrateChestFreezer's original "rarer"
--- weight there (vs. common entries in that list at 60-100).
+-- weightChance=10 for garagestorage.other matches CrateChestFreezer's original "rarer"
+-- weight there, and still fits that list's own rare tier (Antiques/BurglarTools/
+-- Chemistry/etc. are also weightChance=10 in garagestorage.other).
 addProcEntry("storageunit", "other", {name="Eelt_ChestFreezer", min=0, max=1, weightChance=1})
 addProcEntry("storageunit", "other", {name="Eelt_Mannequin", min=0, max=1, weightChance=1})
-addProcEntry("garagestorage", "crate", {name="Eelt_ChestFreezer", min=0, max=1, weightChance=10})
-addProcEntry("garagestorage", "crate", {name="Eelt_Mannequin", min=0, max=1, weightChance=10})
+addProcEntry("garagestorage", "other", {name="Eelt_ChestFreezer", min=0, max=1, weightChance=10})
+addProcEntry("garagestorage", "other", {name="Eelt_Mannequin", min=0, max=1, weightChance=10})
 
 -- generalstorestorage only has an "other" container key (no crate/cardboardbox), which is
 -- what actually governs real crates/cardboard boxes there via the engine's fallback (see
